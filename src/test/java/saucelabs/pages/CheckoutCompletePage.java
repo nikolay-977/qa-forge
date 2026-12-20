@@ -1,11 +1,11 @@
 package saucelabs.pages;
 
-import ru.playwright.factory.element.Button;
-import ru.playwright.factory.core.AbstractPage;
-import ru.playwright.factory.element.Div;
-import ru.playwright.factory.annotation.ElementTitle;
-import ru.playwright.factory.annotation.FindByXpath;
-import ru.playwright.factory.annotation.PageObject;
+import ru.qaforge.element.Button;
+import ru.qaforge.core.AbstractPage;
+import ru.qaforge.element.Div;
+import ru.qaforge.annotation.ElementTitle;
+import ru.qaforge.annotation.FindByXpath;
+import ru.qaforge.annotation.PageObject;
 @PageObject(name = "Заказ оформлен")
 public class CheckoutCompletePage extends AbstractPage {
     @FindByXpath("//*[@data-test='checkout-complete-container']")

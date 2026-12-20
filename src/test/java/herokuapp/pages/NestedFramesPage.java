@@ -1,11 +1,10 @@
 package herokuapp.pages;
 
-import io.qameta.allure.Step;
-import ru.playwright.factory.annotation.ElementTitle;
-import ru.playwright.factory.annotation.FindByXpath;
-import ru.playwright.factory.annotation.PageObject;
-import ru.playwright.factory.annotation.Required;
-import ru.playwright.factory.element.Div;
+import ru.qaforge.annotation.ElementTitle;
+import ru.qaforge.annotation.FindByXpath;
+import ru.qaforge.annotation.PageObject;
+import ru.qaforge.annotation.Required;
+import ru.qaforge.element.Div;
 
 @PageObject(name = "Nested Frames")
 public class NestedFramesPage extends BasePage<NestedFramesPage> {

@@ -5,10 +5,10 @@ import io.qameta.allure.Step;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import jsonplaceholder.models.Post;
-import ru.playwright.factory.config.TestConfig;
-import ru.playwright.factory.config.TestConfigProvider;
-import ru.playwright.factory.api.ApiClient;
-import ru.playwright.factory.api.ApiResponse;
+import ru.qaforge.config.TestConfig;
+import ru.qaforge.config.TestConfigProvider;
+import ru.qaforge.api.ApiClient;
+import ru.qaforge.api.ApiResponse;
 
 import java.util.Map;
 

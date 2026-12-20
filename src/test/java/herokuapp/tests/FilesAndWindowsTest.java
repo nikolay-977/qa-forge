@@ -13,7 +13,7 @@ import herokuapp.pages.RedirectLinkPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import ru.playwright.factory.core.PlaywrightPageFactory;
+import ru.qaforge.core.PlaywrightPageFactory;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

@@ -1,12 +1,12 @@
 package saucelabs.pages;
 
-import ru.playwright.factory.element.Button;
-import ru.playwright.factory.core.AbstractPage;
-import ru.playwright.factory.element.Div;
-import ru.playwright.factory.annotation.ElementTitle;
-import ru.playwright.factory.annotation.FindByXpath;
-import ru.playwright.factory.annotation.PageObject;
-import ru.playwright.factory.core.PlaywrightPageFactory;
+import ru.qaforge.element.Button;
+import ru.qaforge.core.AbstractPage;
+import ru.qaforge.element.Div;
+import ru.qaforge.annotation.ElementTitle;
+import ru.qaforge.annotation.FindByXpath;
+import ru.qaforge.annotation.PageObject;
+import ru.qaforge.core.PlaywrightPageFactory;
 @PageObject(name = "Корзина")
 public class CartPage extends AbstractPage {
     @FindByXpath("//div[@class='cart_item']")

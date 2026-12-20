@@ -1,18 +1,18 @@
 package herokuapp.pages;
 
-import ru.playwright.factory.annotation.Required;
+import ru.qaforge.annotation.Required;
 
 import io.qameta.allure.Step;
-import ru.playwright.factory.annotation.ElementTitle;
-import ru.playwright.factory.annotation.FindByXpath;
-import ru.playwright.factory.annotation.PageObject;
-import ru.playwright.factory.element.Button;
-import ru.playwright.factory.element.CheckBox;
-import ru.playwright.factory.element.Div;
-import ru.playwright.factory.element.Input;
-import ru.playwright.factory.element.RadioButton;
-import ru.playwright.factory.element.Select;
-import ru.playwright.factory.element.TextArea;
+import ru.qaforge.annotation.ElementTitle;
+import ru.qaforge.annotation.FindByXpath;
+import ru.qaforge.annotation.PageObject;
+import ru.qaforge.element.Button;
+import ru.qaforge.element.CheckBox;
+import ru.qaforge.element.Div;
+import ru.qaforge.element.Input;
+import ru.qaforge.element.RadioButton;
+import ru.qaforge.element.Select;
+import ru.qaforge.element.TextArea;
 
 @PageObject(name = "Large Form")
 public class LargeFormPage extends BasePage<LargeFormPage> {

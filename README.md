@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🧪 QA Platform
+# 🧪 QA Forge
 
 **Декларативная Page Object фабрика для Playwright (Java)**
 
@@ -18,7 +18,7 @@ _Куй надёжные локаторы и действия — описыва
 
 </div>
 
-`QA Platform` — это платформа для UI-, API-, Kafka- и БД-автотестов. В её основе
+`QA Forge` — это платформа для UI-, API-, Kafka- и БД-автотестов. В её основе
 лежит PlaywrightForge — декларативная фабрика Page Object и API-клиент поверх
 [Playwright for Java](https://playwright.dev/java/). Поля страницы описываются
 аннотациями (`@FindBy*`, `@ElementTitle`), фабрика автоматически создаёт
@@ -73,22 +73,25 @@ JUnit 5.
 ```java
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.options.AriaRole;
-import ru.playwright.factory.annotation.*;
-import ru.playwright.factory.core.*;
-import ru.playwright.factory.element.*;
+import ru.qaforge.annotation.ElementTitle;
+import ru.qaforge.annotation.FindByLabel;
+import ru.qaforge.annotation.FindByRole;
+import ru.qaforge.annotation.PageObject;
+import ru.qaforge.core.AbstractPage;
+import ru.qaforge.element.Button;
 
 @PageObject(name = "Страница входа")
 public class LoginPage extends AbstractPage {
 
-    @FindByLabel("Username or email")
-    public Locator username;
+  @FindByLabel("Username or email")
+  public Locator username;
 
-    @FindByLabel("Password")
-    public Locator password;
+  @FindByLabel("Password")
+  public Locator password;
 
-    @FindByRole(role = AriaRole.BUTTON, name = "Sign in")
-    @ElementTitle("Кнопка «Войти»")
-    public Button signInButton;
+  @FindByRole(role = AriaRole.BUTTON, name = "Sign in")
+  @ElementTitle("Кнопка «Войти»")
+  public Button signInButton;
 }
 ```
 
@@ -282,22 +285,25 @@ PlaywrightForge поставляется с набором типизирова�
 Пример:
 
 ```java
-import ru.playwright.factory.annotation.*;
-import ru.playwright.factory.core.*;
-import ru.playwright.factory.element.*;
+
+import ru.qaforge.annotation.*;
+import ru.qaforge.core.AbstractPage;
+import ru.qaforge.element.Button;
+import ru.qaforge.element.CheckBox;
+import ru.qaforge.element.Input;
 
 @PageObject(name = "Форма регистрации")
 public class RegisterPage extends AbstractPage {
 
-    @FindByLabel("Email")
-    public Input email;
+  @FindByLabel("Email")
+  public Input email;
 
-    @FindByRole(role = AriaRole.BUTTON, name = "Submit")
-    @ElementTitle("Кнопка отправки")
-    public Button submit;
+  @FindByRole(role = AriaRole.BUTTON, name = "Submit")
+  @ElementTitle("Кнопка отправки")
+  public Button submit;
 
-    @FindByTestId("agree-terms")
-    public CheckBox agreeTerms;
+  @FindByTestId("agree-terms")
+  public CheckBox agreeTerms;
 }
 ```
 
@@ -328,7 +334,7 @@ download.saveAs(Path.of("build/" + download.suggestedFilename()));
 
 ## API-тестирование
 
-Пакет `ru.playwright.factory.api` построен на Playwright `APIRequestContext`:
+Пакет `ru.qaforge.api` построен на Playwright `APIRequestContext`:
 
 - `ApiClient.create(playwright, baseUrl)` — контекст с `Accept: application/json`,
   таймаутом и повторами при сетевых ошибках; методы `get/post/put/patch/delete/request`;
@@ -371,7 +377,7 @@ public final class ExampleClient implements AutoCloseable {
 
 ## Kafka-клиент
 
-Пакет `ru.playwright.factory.kafka` построен на Apache Kafka clients и управляет
+Пакет `ru.qaforge.kafka` построен на Apache Kafka clients и управляет
 несколькими кластерами одновременно:
 
 - `KafkaClusterConfig` — настройки кластера (`bootstrap.servers`, `client.id`,
@@ -386,10 +392,10 @@ public final class ExampleClient implements AutoCloseable {
 ```properties
 kafka.clusters=primary,analytics
 kafka.primary.bootstrap.servers=localhost:9092
-kafka.primary.client.id=qa-platform-primary
+kafka.primary.client.id=qa-forge-primary
 kafka.primary.security.protocol=PLAINTEXT
 kafka.analytics.bootstrap.servers=localhost:9094
-kafka.analytics.client.id=qa-platform-analytics
+kafka.analytics.client.id=qa-forge-analytics
 kafka.analytics.security.protocol=PLAINTEXT
 ```
 
@@ -413,7 +419,7 @@ try (KafkaClients kafka = KafkaClients.fromProperties(TestConfigProvider.allProp
 
 ## БД-клиент (JDBI)
 
-Пакет `ru.playwright.factory.db` работает с несколькими базами данных через JDBI 3:
+Пакет `ru.qaforge.db` работает с несколькими базами данных через JDBI 3:
 
 - `DatabaseConfig` — настройки БД (`url`, `username`, `password`, `driver`);
 - `DatabaseClient` — `update(sql[, params])`, `query(sql[, params])`,
@@ -425,11 +431,11 @@ try (KafkaClients kafka = KafkaClients.fromProperties(TestConfigProvider.allProp
 
 ```properties
 db.databases=primary,analytics
-db.primary.url=jdbc:h2:mem:qa_platform_primary;DB_CLOSE_DELAY=-1
+db.primary.url=jdbc:h2:mem:qa_forge_primary;DB_CLOSE_DELAY=-1
 db.primary.username=sa
 db.primary.password=
 db.primary.driver=org.h2.Driver
-db.analytics.url=jdbc:h2:mem:qa_platform_analytics;DB_CLOSE_DELAY=-1
+db.analytics.url=jdbc:h2:mem:qa_forge_analytics;DB_CLOSE_DELAY=-1
 db.analytics.username=sa
 db.analytics.driver=org.h2.Driver
 ```
@@ -483,7 +489,7 @@ mvn -o test -Dstand=preprod
 
 ## Watcher падений
 
-`ru.playwright.factory.listener.TestFailureWatcher` — JUnit 5 extension,
+`listener.ru.qaforge.TestFailureWatcher` — JUnit 5 extension,
 подключённый к `BaseUiTest`, `restfulbooker.base.BaseApiTest` и
 `jsonplaceholder.base.BaseApiTest`. При падении теста в Allure прикрепляются:
 
@@ -494,7 +500,7 @@ mvn -o test -Dstand=preprod
 - `Видео` (WebM);
 - `Playwright trace` (ZIP).
 
-UI-базовый класс `ru.playwright.factory.ui.BaseUiTest` записывает видео и
+UI-базовый класс `ui.ru.qaforge.BaseUiTest` записывает видео и
 трассу для контекста, сохраняет их при падении и удаляет временные артефакты
 после успешных тестов. Новый UI-базовый класс наследуется от `BaseUiTest`;
 API-базовый реализует `FailureArtifactProvider` и возвращает
@@ -504,10 +510,10 @@ API-базовый реализует `FailureArtifactProvider` и возвра�
 
 Логи пишутся через SLF4J + Logback (`src/test/resources/logback-test.xml`):
 
-- классы `src/main` (`ru.playwright.factory.api`, `core`, `element`,
+- классы `src/main` (`ru.qaforge.api`, `core`, `element`,
   `annotation`, `listener`) — уровень `DEBUG`;
 - классы `src/test` (`herokuapp`, `saucelabs`, `restfulbooker`,
-  `jsonplaceholder`, `ru.playwright.factory.ui/config/logging`) — уровень `INFO`.
+  `jsonplaceholder`, `ru.qaforge.ui/config/logging`) — уровень `INFO`.
 
 Логи выводятся в консоль и попадают в `TestLogCollector`, поэтому при падении
 теста лог прикрепляется к Allure watcher-ом. Пароли и токены в логи не пишутся.

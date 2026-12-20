@@ -13,7 +13,7 @@ import herokuapp.pages.SlowFailingApiPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import ru.playwright.factory.core.PlaywrightPageFactory;
+import ru.qaforge.core.PlaywrightPageFactory;
 
 import java.util.List;
 

@@ -24,7 +24,7 @@ import herokuapp.pages.VirtualizedListPage;
 import herokuapp.pages.WebSocketPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import ru.playwright.factory.core.PlaywrightPageFactory;
+import ru.qaforge.core.PlaywrightPageFactory;
 
 
 class InteractivePagesTest extends BaseTest {

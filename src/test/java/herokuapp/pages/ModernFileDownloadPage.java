@@ -1,14 +1,14 @@
 package herokuapp.pages;
 
-import ru.playwright.factory.annotation.Required;
+import ru.qaforge.annotation.Required;
 
 import com.microsoft.playwright.Download;
 import io.qameta.allure.Step;
-import ru.playwright.factory.annotation.ElementTitle;
-import ru.playwright.factory.annotation.FindByXpath;
-import ru.playwright.factory.annotation.PageObject;
-import ru.playwright.factory.element.Button;
-import ru.playwright.factory.element.Div;
+import ru.qaforge.annotation.ElementTitle;
+import ru.qaforge.annotation.FindByXpath;
+import ru.qaforge.annotation.PageObject;
+import ru.qaforge.element.Button;
+import ru.qaforge.element.Div;
 
 @PageObject(name = "Modern File Download")
 public class ModernFileDownloadPage extends BasePage<ModernFileDownloadPage> {

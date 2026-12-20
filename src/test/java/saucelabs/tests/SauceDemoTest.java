@@ -3,7 +3,7 @@ package saucelabs.tests;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import ru.playwright.factory.core.PlaywrightPageFactory;
+import ru.qaforge.core.PlaywrightPageFactory;
 import saucelabs.pages.CartPage;
 import saucelabs.pages.CheckoutCompletePage;
 import saucelabs.pages.CheckoutPage;

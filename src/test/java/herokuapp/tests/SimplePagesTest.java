@@ -5,7 +5,7 @@ import herokuapp.pages.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import ru.playwright.factory.core.PlaywrightPageFactory;
+import ru.qaforge.core.PlaywrightPageFactory;
 
 import java.util.stream.Stream;
 

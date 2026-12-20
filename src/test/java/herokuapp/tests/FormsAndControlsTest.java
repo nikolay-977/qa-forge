@@ -17,7 +17,7 @@ import herokuapp.pages.ReadonlyInputsPage;
 import herokuapp.pages.TwoFactorLoginPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import ru.playwright.factory.core.PlaywrightPageFactory;
+import ru.qaforge.core.PlaywrightPageFactory;
 
 class FormsAndControlsTest extends BaseTest {
 

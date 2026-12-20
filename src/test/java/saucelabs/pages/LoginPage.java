@@ -1,18 +1,18 @@
 package saucelabs.pages;
 
 import com.microsoft.playwright.options.AriaRole;
-import ru.playwright.factory.annotation.ElementTitle;
-import ru.playwright.factory.annotation.FindByPlaceholder;
-import ru.playwright.factory.annotation.FindByRole;
-import ru.playwright.factory.annotation.FindByXpath;
-import ru.playwright.factory.annotation.PageObject;
+import ru.qaforge.annotation.ElementTitle;
+import ru.qaforge.annotation.FindByPlaceholder;
+import ru.qaforge.annotation.FindByRole;
+import ru.qaforge.annotation.FindByXpath;
+import ru.qaforge.annotation.PageObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ru.playwright.factory.config.TestConfigProvider;
-import ru.playwright.factory.core.AbstractPage;
-import ru.playwright.factory.element.Button;
-import ru.playwright.factory.element.Div;
-import ru.playwright.factory.element.Input;
+import ru.qaforge.config.TestConfigProvider;
+import ru.qaforge.core.AbstractPage;
+import ru.qaforge.element.Button;
+import ru.qaforge.element.Div;
+import ru.qaforge.element.Input;
 
 /**
  * Страница авторизации saucedemo.com.

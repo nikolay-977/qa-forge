@@ -1,16 +1,16 @@
 package saucelabs.pages;
 
-import ru.playwright.factory.element.Button;
+import ru.qaforge.element.Button;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ru.playwright.factory.config.TestConfigProvider;
-import ru.playwright.factory.core.AbstractPage;
-import ru.playwright.factory.element.Div;
-import ru.playwright.factory.annotation.ElementTitle;
-import ru.playwright.factory.annotation.FindByXpath;
-import ru.playwright.factory.annotation.PageObject;
-import ru.playwright.factory.core.PlaywrightPageFactory;
-import ru.playwright.factory.element.Select;
+import ru.qaforge.config.TestConfigProvider;
+import ru.qaforge.core.AbstractPage;
+import ru.qaforge.element.Div;
+import ru.qaforge.annotation.ElementTitle;
+import ru.qaforge.annotation.FindByXpath;
+import ru.qaforge.annotation.PageObject;
+import ru.qaforge.core.PlaywrightPageFactory;
+import ru.qaforge.element.Select;
 
 @PageObject(name = "Каталог товаров")
 public class InventoryPage extends AbstractPage {

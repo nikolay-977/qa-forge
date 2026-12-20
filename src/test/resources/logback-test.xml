@@ -4,19 +4,19 @@
             <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
-    <appender name="TEST" class="ru.playwright.factory.logging.TestLogAppender"/>
+    <appender name="TEST" class="ru.qaforge.logging.TestLogAppender"/>
 
-    <logger name="ru.playwright.factory.annotation" level="DEBUG"/>
-    <logger name="ru.playwright.factory.core" level="DEBUG"/>
-    <logger name="ru.playwright.factory.element" level="DEBUG"/>
-    <logger name="ru.playwright.factory.api" level="DEBUG"/>
-    <logger name="ru.playwright.factory.listener" level="DEBUG"/>
-    <logger name="ru.playwright.factory.kafka" level="DEBUG"/>
-    <logger name="ru.playwright.factory.db" level="DEBUG"/>
+    <logger name="ru.qaforge.annotation" level="DEBUG"/>
+    <logger name="ru.qaforge.core" level="DEBUG"/>
+    <logger name="ru.qaforge.element" level="DEBUG"/>
+    <logger name="ru.qaforge.api" level="DEBUG"/>
+    <logger name="ru.qaforge.listener" level="DEBUG"/>
+    <logger name="ru.qaforge.kafka" level="DEBUG"/>
+    <logger name="ru.qaforge.db" level="DEBUG"/>
 
-    <logger name="ru.playwright.factory.config" level="INFO"/>
-    <logger name="ru.playwright.factory.ui" level="INFO"/>
-    <logger name="ru.playwright.factory.logging" level="INFO"/>
+    <logger name="ru.qaforge.config" level="INFO"/>
+    <logger name="ru.qaforge.ui" level="INFO"/>
+    <logger name="ru.qaforge.logging" level="INFO"/>
     <logger name="herokuapp" level="INFO"/>
     <logger name="saucelabs" level="INFO"/>
     <logger name="restfulbooker" level="INFO"/>
