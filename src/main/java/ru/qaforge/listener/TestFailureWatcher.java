@@ -53,8 +53,9 @@ public class TestFailureWatcher implements BeforeEachCallback, AfterTestExecutio
         attachUrl(artifacts.url());
         attachScreenshot(artifacts.screenshot());
         attachApiExchanges(artifacts.apiExchanges());
+        attachSqlQueries(artifacts.sqlQueries());
         attachFile("Видео", "video/webm", artifacts.videoPath(), "webm");
-        attachFile("Playwright trace", "application/zip", artifacts.tracePath(), "zip");
+        attachTrace(artifacts.tracePath());
     }
 
     private void attachLog(ExtensionContext context, Throwable failure) {
@@ -82,11 +83,40 @@ public class TestFailureWatcher implements BeforeEachCallback, AfterTestExecutio
             return;
         }
         try {
-            Allure.link("Текущий URL", "url", url);
+            Allure.link("Ссылка: " + url, "url", url);
         } catch (Exception e) {
             attachText("Ошибка прикрепления URL", e.toString());
         }
     }
+
+    private void attachTrace(Path tracePath) {
+        if (tracePath == null || !Files.isRegularFile(tracePath)) {
+            return;
+        }
+        attachFile("Playwright trace", "application/zip", tracePath, "zip");
+        attachText("Как открыть Playwright trace", traceInstructions(tracePath));
+    }
+
+    private String traceInstructions(Path tracePath) {
+        String localPath = tracePath.toAbsolutePath().toString();
+        String fileName = tracePath.getFileName().toString();
+        String unpackedDir = "trace-" + fileName.replace(".zip", "");
+        return "Вложение «Playwright trace» — это zip-архив с трассой падения Playwright.\n"
+                + "\n"
+                + "Как скачать и просмотреть:\n"
+                + "1. В отчёте Allure откройте вложение «Playwright trace» и скачайте файл (zip) в каталог, "
+                + "например ~/Downloads.\n"
+                + "2. При необходимости распакуйте архив:\n"
+                + "   unzip ~/Downloads/" + fileName + " -d ~/Downloads/" + unpackedDir + "\n"
+                + "3. Откройте трассу в просмотрщике Playwright:\n"
+                + "   npx playwright show-trace ~/Downloads/" + fileName + "\n"
+                + "   Вариант без установки Node.js: откройте https://trace.playwright.dev "
+                + "и перетащите скачанный zip-файл в окно браузера.\n"
+                + "\n"
+                + "Файл трассы на машине, где запускался тест: " + localPath + "\n"
+                + "Быстрый просмотр локального файла: npx playwright show-trace \"" + localPath + "\"";
+    }
+
 
     private void attachScreenshot(byte[] screenshot) {
         if (screenshot == null || screenshot.length == 0) {
@@ -108,6 +138,16 @@ public class TestFailureWatcher implements BeforeEachCallback, AfterTestExecutio
             String suffix = exchanges.size() > 1 ? " #" + (i + 1) : "";
             attachText("API запрос" + suffix, exchange.request());
             attachText("API ответ" + suffix, exchange.response());
+        }
+    }
+
+    private void attachSqlQueries(List<String> queries) {
+        if (queries == null || queries.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < queries.size(); i++) {
+            String suffix = queries.size() > 1 ? " #" + (i + 1) : "";
+            attachText("SQL запрос" + suffix, queries.get(i));
         }
     }
 

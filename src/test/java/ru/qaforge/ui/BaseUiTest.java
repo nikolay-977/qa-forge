@@ -204,7 +204,7 @@ public abstract class BaseUiTest implements FailureArtifactProvider {
             context = null;
             page = null;
         }
-        return new FailureArtifacts(currentUrl, screenshot, videoPath, tracePath, List.of());
+        return new FailureArtifacts(currentUrl, screenshot, videoPath, tracePath, List.of(), List.of());
     }
 
     private Path artifactsDir() {

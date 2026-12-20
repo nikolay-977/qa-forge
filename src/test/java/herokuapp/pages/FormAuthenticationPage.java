@@ -1,7 +1,9 @@
 package herokuapp.pages;
 
+import static io.qameta.allure.model.Parameter.Mode.MASKED;
 import ru.qaforge.annotation.Required;
 
+import io.qameta.allure.Param;
 import io.qameta.allure.Step;
 import ru.qaforge.annotation.ElementTitle;
 import ru.qaforge.annotation.FindByXpath;
@@ -11,6 +13,7 @@ import ru.qaforge.element.Div;
 import ru.qaforge.element.Input;
 
 @PageObject(name = "Form Authentication")
+
 public class FormAuthenticationPage extends BasePage<FormAuthenticationPage> {
 
     @FindByXpath("(//div[@id='content']//*[self::h1 or self::h2 or self::h3 or self::h4])[1]")
@@ -45,7 +48,7 @@ public class FormAuthenticationPage extends BasePage<FormAuthenticationPage> {
     
 
     @Step("Выполняю вход пользователя '{0}'")
-    public FormAuthenticationPage login(String user, String pass) {
+    public FormAuthenticationPage login(String user, @Param(mode = MASKED) String pass) {
         username.fill(user);
         password.fillMasked(pass);
         loginButton.clickButton();

@@ -316,15 +316,17 @@ public final class ApiResponse {
         description.append("Status: ").append(status).append(' ').append(statusText).append('\n');
         description.append("URL: ").append(url).append('\n');
         if (!body.isBlank()) {
-            description.append("Body:\n").append(ApiClient.prettyJson(body)).append('\n');
+            description.append("Body:\n")
+                    .append(ApiClient.maskSecrets(ApiClient.prettyJson(body))).append('\n');
         }
         return description.toString();
     }
 
     private String preview() {
-        if (body.length() <= BODY_PREVIEW_LIMIT) {
-            return body;
+        String masked = ApiClient.maskSecrets(body);
+        if (masked.length() <= BODY_PREVIEW_LIMIT) {
+            return masked;
         }
-        return body.substring(0, BODY_PREVIEW_LIMIT) + "... (truncated)";
+        return masked.substring(0, BODY_PREVIEW_LIMIT) + "... (truncated)";
     }
 }

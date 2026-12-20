@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 
 public final class DatabaseClient implements AutoCloseable {
@@ -18,6 +19,7 @@ public final class DatabaseClient implements AutoCloseable {
 
     private final DatabaseConfig config;
     private final Jdbi jdbi;
+    private final List<String> queries = new CopyOnWriteArrayList<>();
 
     public DatabaseClient(DatabaseConfig config) {
         this.config = config;
@@ -38,8 +40,21 @@ public final class DatabaseClient implements AutoCloseable {
         return jdbi;
     }
 
+    public List<String> queries() {
+        return List.copyOf(queries);
+    }
+
+    private void recordQuery(String sql, Map<String, ?> params) {
+        String entry = "БД '" + config.name() + "': " + sql;
+        if (params != null && !params.isEmpty()) {
+            entry += System.lineSeparator() + "params: " + params;
+        }
+        queries.add(entry);
+    }
+
     @Step("Выполняю SQL-обновление: {0}")
     public int update(String sql) {
+        recordQuery(sql, null);
         try (Handle handle = jdbi.open()) {
             int updated = handle.createUpdate(sql).execute();
             log.debug("БД '{}': обновлено строк {} запросом '{}'", config.name(), updated, sql);
@@ -49,6 +64,7 @@ public final class DatabaseClient implements AutoCloseable {
 
     @Step("Выполняю SQL-обновление с параметрами: {0}")
     public int update(String sql, Map<String, ?> params) {
+        recordQuery(sql, params);
         try (Handle handle = jdbi.open()) {
             int updated = handle.createUpdate(sql).bindMap(params == null ? Map.of() : params).execute();
             log.debug("БД '{}': обновлено строк {} запросом '{}'", config.name(), updated, sql);
@@ -58,6 +74,7 @@ public final class DatabaseClient implements AutoCloseable {
 
     @Step("Выполняю SQL-запрос: {0}")
     public List<Map<String, Object>> query(String sql) {
+        recordQuery(sql, null);
         try (Handle handle = jdbi.open()) {
             List<Map<String, Object>> rows = handle.createQuery(sql).mapToMap().list();
             log.debug("БД '{}': получено строк {} запросом '{}'", config.name(), rows.size(), sql);
@@ -67,6 +84,7 @@ public final class DatabaseClient implements AutoCloseable {
 
     @Step("Выполняю SQL-запрос с параметрами: {0}")
     public List<Map<String, Object>> query(String sql, Map<String, ?> params) {
+        recordQuery(sql, params);
         try (Handle handle = jdbi.open()) {
             List<Map<String, Object>> rows = handle.createQuery(sql)
                     .bindMap(params == null ? Map.of() : params)
@@ -79,6 +97,7 @@ public final class DatabaseClient implements AutoCloseable {
 
     @Step("Выполняю SQL-запрос и мапплю в заданный тип: {0}")
     public <T> Optional<T> queryOne(String sql, Map<String, ?> params, RowMapper<T> mapper) {
+        recordQuery(sql, params);
         try (Handle handle = jdbi.open()) {
             return handle.createQuery(sql)
                     .bindMap(params == null ? Map.of() : params)

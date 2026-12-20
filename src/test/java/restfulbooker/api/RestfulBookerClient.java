@@ -1,6 +1,7 @@
 package restfulbooker.api;
 
 import com.microsoft.playwright.Playwright;
+import io.qameta.allure.Param;
 import io.qameta.allure.Step;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +13,8 @@ import ru.qaforge.api.ApiRequest;
 import ru.qaforge.api.ApiResponse;
 
 import java.util.Map;
+
+import static io.qameta.allure.model.Parameter.Mode.MASKED;
 
 public final class RestfulBookerClient implements AutoCloseable {
 
@@ -38,15 +41,15 @@ public final class RestfulBookerClient implements AutoCloseable {
     }
 
     @Step("Авторизуюсь в Restful Booker с логином '{0}'")
-    public ApiResponse authenticate(String username, String password) {
+    public ApiResponse authenticate(String username, @Param(mode = MASKED) String password) {
         log.info("POST /auth (username='{}')", username);
         return api.post("/auth")
-                .body(Map.of("username", username, "password", password))
+                .bodyMasked(Map.of("username", username, "password", password))
                 .send();
     }
 
-    @Step("Устанавливаю токен авторизации '{0}'")
-    public RestfulBookerClient withToken(String token) {
+    @Step("Устанавливаю токен авторизации")
+    public RestfulBookerClient withToken(@Param(mode = MASKED) String token) {
         log.info("Устанавливаю токен авторизации Restful Booker");
         this.token = token;
         return this;

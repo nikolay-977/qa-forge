@@ -35,6 +35,7 @@
         <jdbi.version>3.45.1</jdbi.version>
         <h2.version>2.3.232</h2.version>
         <postgresql.version>42.7.8</postgresql.version>
+        <defect.demo>true</defect.demo>
     </properties>
 
     <dependencies>
@@ -108,7 +109,6 @@
             <groupId>io.qameta.allure</groupId>
             <artifactId>allure-junit5</artifactId>
             <version>${allure.version}</version>
-<!--            <scope>test</scope>-->
         </dependency>
         <dependency>
             <groupId>org.aspectj</groupId>
@@ -128,6 +128,7 @@
                     <systemPropertyVariables>
                         <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
                         <stand>${stand}</stand>
+                        <defect.demo>${defect.demo}</defect.demo>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

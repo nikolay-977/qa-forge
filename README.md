@@ -73,12 +73,12 @@ JUnit 5.
 ```java
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.options.AriaRole;
-import ru.qaforge.annotation.ElementTitle;
-import ru.qaforge.annotation.FindByLabel;
-import ru.qaforge.annotation.FindByRole;
-import ru.qaforge.annotation.PageObject;
-import ru.qaforge.core.AbstractPage;
-import ru.qaforge.element.Button;
+import ru.bankforge.annotation.ElementTitle;
+import ru.bankforge.annotation.FindByLabel;
+import ru.bankforge.annotation.FindByRole;
+import ru.bankforge.annotation.PageObject;
+import ru.bankforge.core.AbstractPage;
+import ru.bankforge.element.Button;
 
 @PageObject(name = "Страница входа")
 public class LoginPage extends AbstractPage {
@@ -286,11 +286,11 @@ PlaywrightForge поставляется с набором типизирова�
 
 ```java
 
-import ru.qaforge.annotation.*;
-import ru.qaforge.core.AbstractPage;
-import ru.qaforge.element.Button;
-import ru.qaforge.element.CheckBox;
-import ru.qaforge.element.Input;
+import ru.bankforge.annotation.*;
+import ru.bankforge.core.AbstractPage;
+import ru.bankforge.element.Button;
+import ru.bankforge.element.CheckBox;
+import ru.bankforge.element.Input;
 
 @PageObject(name = "Форма регистрации")
 public class RegisterPage extends AbstractPage {
@@ -334,16 +334,20 @@ download.saveAs(Path.of("build/" + download.suggestedFilename()));
 
 ## API-тестирование
 
-Пакет `ru.qaforge.api` построен на Playwright `APIRequestContext`:
+Пакет `ru.bankforge.api` построен на Playwright `APIRequestContext`:
 
 - `ApiClient.create(playwright, baseUrl)` — контекст с `Accept: application/json`,
   таймаутом и повторами при сетевых ошибках; методы `get/post/put/patch/delete/request`;
 - `ApiRequest` — fluent-сборка запроса: `header()`, `query()`, `cookie()`,
-  `body()`, `json()`, `send()`;
+  `body()`, `json()`, `send()`; для секретов — `headerMasked(name, @Param(mode = MASKED) value)`
+  и `bodyMasked(@Param(mode = MASKED) payload)` (значения скрываются как `***` в шагах Allure),
+  значения cookie маскируются по умолчанию;
 - `ApiResponse` — чтение JSON и fluent-проверки: `assertStatus`,
   `assertHeaderContains`, `assertBodyContains`, `assertJsonPath`,
   `assertJsonPathExists`, `assertJsonStringNotEmpty`, `assertJsonArraySize`,
   `assertJsonArrayAllFieldEqual`, `assertJsonArrayFieldContains` и др.;
+- вложения HTTP-запросов/ответов и сообщения проверок маскируют заголовки
+  `Authorization`/`Cookie`/`*token*` и JSON-поля `password`, `token`, `secret` и т.п.;
 - `ApiExchange` и `client.exchanges()` — история запросов/ответов для watcher-а.
 
 Пример доменного клиента:
@@ -377,13 +381,14 @@ public final class ExampleClient implements AutoCloseable {
 
 ## Kafka-клиент
 
-Пакет `ru.qaforge.kafka` построен на Apache Kafka clients и управляет
+Пакет `ru.bankforge.kafka` построен на Apache Kafka clients и управляет
 несколькими кластерами одновременно:
 
 - `KafkaClusterConfig` — настройки кластера (`bootstrap.servers`, `client.id`,
   `security.protocol`, SASL, произвольные свойства);
 - `KafkaClient` — операции одного кластера: `listTopics()`, `topicExists()`,
-  `createTopic()`, `deleteTopic()`, `send()`, `poll()`;
+  `createTopic()`, `deleteTopic()`, `send()`, `poll()` (с начала топика),
+  `pollLatest()` (последние N сообщений — удобно на накопившихся топиках);
 - `KafkaClients` — реестр кластеров: `fromProperties(...)`/`fromConfigs(...)`,
   `cluster(name)`, `clusterNames()`, `close()`.
 
@@ -419,11 +424,12 @@ try (KafkaClients kafka = KafkaClients.fromProperties(TestConfigProvider.allProp
 
 ## БД-клиент (JDBI)
 
-Пакет `ru.qaforge.db` работает с несколькими базами данных через JDBI 3:
+Пакет `ru.bankforge.db` работает с несколькими базами данных через JDBI 3:
 
 - `DatabaseConfig` — настройки БД (`url`, `username`, `password`, `driver`);
 - `DatabaseClient` — `update(sql[, params])`, `query(sql[, params])`,
-  `queryOne(sql, params, rowMapper)`, `inTransaction(action)`, `jdbi()`;
+  `queryOne(sql, params, rowMapper)`, `inTransaction(action)`, `jdbi()`,
+  `queries()` — история выполненных SQL-запросов для вложений Allure;
 - `DatabaseClients` — реестр БД: `fromProperties(...)`/`fromConfigs(...)`,
   `database(name)`, `db(name)`, `databaseNames()`, `close()`.
 
@@ -484,23 +490,31 @@ mvn -o test -Dstand=preprod
 `jsonplaceholder.url`, `herokuapp.basic.*`, `herokuapp.login.*`,
 `restfulbooker.*`, `saucedemo.*`, `kafka.clusters`, `kafka.<cluster>.bootstrap.servers`,
 `kafka.<cluster>.*`, `db.databases`, `db.<db>.url`, `db.<db>.username`,
-`db.<db>.password`, `db.<db>.driver`. Пароли в Page Object-ах передаются через
+`db.<db>.password`, `db.<db>.driver`, а также ключи приложения QA Forge:
+`bankforge.url`, `bankforge.kafka.*`, `bankforge.db.*`. Пароли в Page Object-ах передаются через
 `fillMasked()` и не попадают в логи.
 
 ## Watcher падений
 
-`listener.ru.qaforge.TestFailureWatcher` — JUnit 5 extension,
-подключённый к `BaseUiTest`, `restfulbooker.base.BaseApiTest` и
-`jsonplaceholder.base.BaseApiTest`. При падении теста в Allure прикрепляются:
+`listener.ru.bankforge.TestFailureWatcher` — JUnit 5 extension,
+подключённый к `BaseUiTest`, `restfulbooker.base.BaseApiTest`,
+`jsonplaceholder.base.BaseApiTest` и `bankforge.base.BaseQaForgeApiTest`. При падении теста в Allure прикрепляются:
 
 - `Лог теста` — ошибка, стектрейс и логи теста;
-- ссылка `Текущий URL`;
+- кликабельная ссылка `Ссылка: <URL>` в разделе Links (Allure
+  `link` типа `url`) на URL страницы, где упал UI-тест;
 - `Скриншот`;
 - `API запрос` и `API ответ` (для API-тестов, из `ApiClient.exchanges()`);
+- `SQL запрос` (для БД-тестов, из `DatabaseClient.queries()` — запрос прикрепляется
+  даже если он упал при выполнении);
 - `Видео` (WebM);
-- `Playwright trace` (ZIP).
+- `Playwright trace` (ZIP) и вложение `Как открыть Playwright trace` — пошаговая
+  инструкция с командами: скачать zip из отчёта, распаковать
+  (`unzip <file>.zip -d trace-<file>`) и открыть
+  (`npx playwright show-trace <file>.zip` или https://trace.playwright.dev),
+  а также абсолютный путь к файлу трассы на машине запуска теста.
 
-UI-базовый класс `ui.ru.qaforge.BaseUiTest` записывает видео и
+UI-базовый класс `ru.bankforge.ui.BaseUiTest` записывает видео и
 трассу для контекста, сохраняет их при падении и удаляет временные артефакты
 после успешных тестов. Новый UI-базовый класс наследуется от `BaseUiTest`;
 API-базовый реализует `FailureArtifactProvider` и возвращает
@@ -510,10 +524,10 @@ API-базовый реализует `FailureArtifactProvider` и возвра�
 
 Логи пишутся через SLF4J + Logback (`src/test/resources/logback-test.xml`):
 
-- классы `src/main` (`ru.qaforge.api`, `core`, `element`,
+- классы `src/main` (`ru.bankforge.api`, `core`, `element`,
   `annotation`, `listener`) — уровень `DEBUG`;
 - классы `src/test` (`herokuapp`, `saucelabs`, `restfulbooker`,
-  `jsonplaceholder`, `ru.qaforge.ui/config/logging`) — уровень `INFO`.
+  `jsonplaceholder`, `bankforge`, `ru.bankforge.ui/config/logging`) — уровень `INFO`.
 
 Логи выводятся в консоль и попадают в `TestLogCollector`, поэтому при падении
 теста лог прикрепляется к Allure watcher-ом. Пароли и токены в логи не пишутся.
@@ -527,14 +541,81 @@ JUnit 5 parallel execution настроен в `src/test/resources/junit-platfor
 `Playwright`/`Browser`/контекст на тестовый класс, поэтому тесты не делят
 состояние между потоками.
 
+## Приложение QA Forge (демонстрационное ипотечное приложение)
+
+Рядом с фреймворком лежит учебное банковское приложение QA Forge
+(`../qa-forge`): Spring Boot + PostgreSQL + Kafka + JavaScript-фронтенд с тремя
+кабинетами (покупатель, продавец, менеджер) и скоринг-сервисом. Для него написаны
+автотесты на возможностях фреймворка:
+
+- `src/test/java/bankforge/api` — `QaForgeClient` (эндпоинты авторизации, покупателя,
+  продавца, менеджера, документов и скоринга, шаги в Allure; автоматически получает
+  токены ролей `BUYER`/`SELLER`/`MANAGER` и передаёт `Authorization: Bearer <token>`);
+- `src/test/java/bankforge/support` — `QaForgeWorkflow` (сценарии полного цикла
+  оформления ипотеки) и `QaForgeTestSupport` (проверка доступности приложения,
+  PostgreSQL и Kafka, проброс ключей `bankforge.*` в клиенты);
+- `src/test/java/bankforge/base` — `BaseQaForgeApiTest`;
+- `src/test/java/bankforge/pages` — Page Object-ы (`LoginPage`, `BuyerCabinetPage`,
+  `SellerCabinetPage`, `ManagerCabinetPage`) на `@FindByTestId`;
+- `src/test/java/bankforge/tests/api` — API-тесты авторизации и ролей (`AuthApiTest`),
+  кабинетов и скоринга (`HealthAndCabinetsApiTest`, `BuyerApiTest`, `ManagerApiTest`,
+  `SellerApiTest`, `ScoringApiTest`, `FullFlowApiTest`), загрузки документов покупателем
+  и продавцом и их скачивания менеджером (`DocumentsApiTest`);
+- `src/test/java/bankforge/tests/ui` — UI-тесты входа и ролевой модели (`AuthUiTest`),
+  трёх кабинетов (`BuyerCabinetUiTest`, `SellerCabinetUiTest`, `ManagerCabinetUiTest`),
+  включая загрузку документов покупателем/продавцом и скачивание документов менеджером;
+- `src/test/java/bankforge/tests/kafka` — `QaForgeKafkaTest`: два кластера
+  (`primary`, `audit`), проверка событий в `mortgage-events` и `audit-events`
+  и изоляции кластеров;
+- `src/test/java/bankforge/tests/db` — `QaForgeDatabaseTest`: три БД
+  (`buyer`, `seller`, `manager`), проверка распределения данных по таблицам,
+  документов продавца (`seller_documents`) и учётных записей ролей;
+- `src/test/java/bankforge/tests/platform` — `QaForgePlatformConfigTest`: проверка
+  загрузки `KafkaClients` и `DatabaseClients` из ключей `bankforge.*`.
+
+Ключи стенда qa-forge в `test.properties` / `preprod.properties`:
+
+```properties
+bankforge.url=http://localhost:8080
+bankforge.buyer.username=buyer
+bankforge.buyer.password=buyer123
+bankforge.seller.username=seller
+bankforge.seller.password=seller123
+bankforge.manager.username=manager
+bankforge.manager.password=manager123
+bankforge.kafka.clusters=primary,audit
+bankforge.kafka.primary.bootstrap.servers=localhost:19092
+bankforge.kafka.audit.bootstrap.servers=localhost:19094
+bankforge.db.databases=buyer,seller,manager
+bankforge.db.buyer.url=jdbc:postgresql://localhost:5432/mortgage_buyer
+bankforge.db.seller.url=jdbc:postgresql://localhost:5432/mortgage_seller
+bankforge.db.manager.url=jdbc:postgresql://localhost:5432/mortgage_manager
+```
+
+PostgreSQL и Kafka-тесты qa-forge автоматически пропускаются, если стенд
+не поднят (`Assumptions.assumeTrue`). API- и UI-тесты требуют запущенного
+приложения (локально H2-профиль `--spring.profiles.active=local` или
+`docker compose up` в `../qa-forge`).
+
 ## Тестовые наборы
 
 - `src/test/java/herokuapp` — UI-тесты `the-internet.herokuapp.com`;
 - `src/test/java/saucelabs` — UI-тесты Sauce Demo;
 - `src/test/java/restfulbooker` — API-тесты Restful Booker;
 - `src/test/java/jsonplaceholder` — API-тесты JSONPlaceholder;
-- `src/test/java/ru/playwright/factory/kafka` — тесты Kafka-клиента с несколькими кластерами;
-- `src/test/java/ru/playwright/factory/db` — тесты JDBI-клиента с несколькими БД.
+- `src/test/java/bankforge` — API/UI/Kafka/PostgreSQL-тесты приложения ипотечной платформы;
+- `src/test/java/bankforge/tests/demo` — демо-кейсы, намеренно падающие на дефектах
+  (по одному на UI, API, Kafka и PostgreSQL), для показа вложений Allure.
+  Управляются флагом `defect.demo` (в `pom.xml` по умолчанию `true`;
+  `-Ddefect.demo=false` отключает и пропускает их):
+  - `DefectDemoUiTest` — падение проверки статуса заявки в UI (ссылка, скриншот, видео, trace);
+  - `DefectDemoApiTest` — падение проверки ответа скоринга (API запрос/ответ);
+  - `DefectDemoDatabaseTest` — падение при выполнении SQL-запроса к несуществующей
+    колонке, запрос прикрепляется вложением «SQL запрос»;
+  - `DefectDemoKafkaTest` — падение проверки Kafka: сообщение с ожидаемым `eventType`
+    не найдено в топике `mortgage-events`;
+- `src/test/java/ru/bankforge/kafka` — тесты Kafka-клиента с несколькими кластерами;
+- `src/test/java/ru/bankforge/db` — тесты JDBI-клиента с несколькими БД.
 
 ## Требования
 
@@ -557,6 +638,11 @@ mvn -o -q test-compile
 mvn -o test
 mvn -o test -Dstand=preprod
 mvn -o test -Dtest='herokuapp.tests.AuthPagesTest'
+mvn -o test -Dtest='bankforge.tests.api.*Test,bankforge.tests.ui.*Test'
+mvn -o test -Dtest='bankforge.tests.kafka.QaForgeKafkaTest,bankforge.tests.db.QaForgeDatabaseTest'
+mvn -o test -Dtest='bankforge.tests.demo.*Test' -Ddefect.demo=true
+mvn -o test -Dtest='bankforge.tests.**.*Test' -Ddefect.demo=false
+mvn -o allure:serve
 mvn -DskipTests compile
 ```
 

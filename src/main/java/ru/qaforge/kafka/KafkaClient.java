@@ -16,6 +16,7 @@ import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
 import org.apache.kafka.common.KafkaFuture;
+import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.slf4j.Logger;
@@ -23,7 +24,9 @@ import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
@@ -149,6 +152,70 @@ public final class KafkaClient implements AutoCloseable {
 
     public List<ConsumerRecord<String, String>> poll(String topic, int maxRecords, Duration timeout) {
         return poll(topic, null, maxRecords, timeout);
+    }
+
+    @Step("Читаю последние до {2} сообщений из топика '{0}'")
+    public List<ConsumerRecord<String, String>> pollLatest(String topic, String groupId,
+                                                           int maxRecords, Duration timeout) {
+        Properties properties = config.toProperties();
+        properties.putIfAbsent(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+        properties.putIfAbsent(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+        properties.putIfAbsent(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "false");
+        properties.put(ConsumerConfig.GROUP_ID_CONFIG,
+                groupId == null || groupId.isBlank() ? "qa-platform-latest-" + config.name() : groupId);
+
+        List<ConsumerRecord<String, String>> records = new ArrayList<>();
+        long deadline = System.nanoTime() + timeout.toNanos();
+        try (Consumer<String, String> consumer = new KafkaConsumer<>(properties)) {
+            List<TopicPartition> partitions = new ArrayList<>();
+            for (var info : consumer.partitionsFor(topic)) {
+                partitions.add(new TopicPartition(topic, info.partition()));
+            }
+            if (partitions.isEmpty()) {
+                return records;
+            }
+            consumer.assign(partitions);
+            Map<TopicPartition, Long> endOffsets = consumer.endOffsets(partitions);
+            Map<TopicPartition, Long> startOffsets = new HashMap<>();
+            for (TopicPartition partition : partitions) {
+                long end = endOffsets.getOrDefault(partition, 0L);
+                startOffsets.put(partition, Math.max(0L, end - maxRecords));
+            }
+            consumer.assign(partitions);
+            startOffsets.forEach(consumer::seek);
+            while (records.size() < maxRecords) {
+                long remainingNanos = deadline - System.nanoTime();
+                if (remainingNanos <= 0) {
+                    break;
+                }
+                Duration pollTimeout = Duration.ofMillis(
+                        Math.max(1, Math.min(500, TimeUnit.NANOSECONDS.toMillis(remainingNanos))));
+                ConsumerRecords<String, String> batch = consumer.poll(pollTimeout);
+                if (batch.isEmpty()) {
+                    Map<TopicPartition, Long> currentEnds = consumer.endOffsets(partitions);
+                    boolean caughtUp = partitions.stream()
+                            .allMatch(partition -> consumer.position(partition)
+                                    >= currentEnds.getOrDefault(partition, 0L));
+                    if (caughtUp) {
+                        break;
+                    }
+                    continue;
+                }
+                for (ConsumerRecord<String, String> record : batch) {
+                    records.add(record);
+                    if (records.size() >= maxRecords) {
+                        break;
+                    }
+                }
+            }
+        }
+        log.debug("Кластер '{}': прочитано {} последних сообщений из топика '{}'",
+                config.name(), records.size(), topic);
+        return records;
+    }
+
+    public List<ConsumerRecord<String, String>> pollLatest(String topic, int maxRecords, Duration timeout) {
+        return pollLatest(topic, null, maxRecords, timeout);
     }
 
     private synchronized Producer<String, String> producer() {

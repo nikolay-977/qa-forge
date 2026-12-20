@@ -18,12 +18,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.regex.Pattern;
 
 public final class ApiClient implements AutoCloseable {
 
     private static final Logger log = LoggerFactory.getLogger(ApiClient.class);
 
     static final Gson GSON = new Gson();
+    private static final Pattern SECRET_JSON_FIELD = Pattern.compile(
+            "(\"(?:password|passwd|secret|token|accessToken|refreshToken|access_token|refresh_token|authorization)\"\\s*:\\s*)\"[^\"]*\"",
+            Pattern.CASE_INSENSITIVE);
     private static final Gson PRETTY_GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final double DEFAULT_TIMEOUT_MS = 10000;
     private static final int DEFAULT_MAX_ATTEMPTS = 6;
@@ -166,6 +170,25 @@ public final class ApiClient implements AutoCloseable {
     public void close() {
         log.debug("Закрываю API-клиент для '{}'", baseUrl);
         context.dispose();
+    }
+
+    static String maskSecrets(String value) {
+        if (value == null || value.isEmpty()) {
+            return value;
+        }
+        return SECRET_JSON_FIELD.matcher(value).replaceAll("$1\"***\"");
+    }
+
+    static boolean isSensitiveHeader(String name) {
+        if (name == null) {
+            return false;
+        }
+        String normalized = name.toLowerCase();
+        return normalized.contains("authorization")
+                || normalized.contains("cookie")
+                || normalized.contains("token")
+                || normalized.contains("secret")
+                || normalized.contains("password");
     }
 
     static String prettyJson(String value) {

@@ -30,8 +30,8 @@ public class Input extends UiElement<Input> {
         return self();
     }
 
-    @Step("Пользователь заполняет значение '{0}' в [{this.elementTitle}]")
-    public Input fillMasked(@Param(mode = MASKED)String value) {
+    @Step("Пользователь заполняет секретом [{this.elementTitle}]")
+    public Input fillMasked(@Param(mode = MASKED) String value) {
         super.fillMasked(value);
         return self();
     }

@@ -4,8 +4,10 @@ import io.qameta.allure.Step;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -49,6 +51,12 @@ public final class DatabaseClients implements AutoCloseable {
 
     public Set<String> databaseNames() {
         return clients.keySet();
+    }
+
+    public List<String> queries() {
+        List<String> result = new ArrayList<>();
+        clients.values().forEach(client -> result.addAll(client.queries()));
+        return List.copyOf(result);
     }
 
     @Override

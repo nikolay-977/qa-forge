@@ -1,8 +1,11 @@
 package ru.qaforge.api;
 
+import io.qameta.allure.Param;
 import io.qameta.allure.Step;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static io.qameta.allure.model.Parameter.Mode.MASKED;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -37,6 +40,12 @@ public final class ApiRequest {
         return this;
     }
 
+    @Step("Добавляю защищённый заголовок '{0}': ***")
+    public ApiRequest headerMasked(String name, @Param(mode = MASKED) String value) {
+        headers.put(name, value);
+        return this;
+    }
+
     @Step("Добавляю query-параметр '{0}={1}'")
     public ApiRequest query(String name, Object value) {
         queryParams.put(name, String.valueOf(value));
@@ -44,13 +53,20 @@ public final class ApiRequest {
     }
 
     @Step("Добавляю cookie '{0}'")
-    public ApiRequest cookie(String name, String value) {
+    public ApiRequest cookie(String name, @Param(mode = MASKED) String value) {
         cookies.put(name, value);
         return this;
     }
 
     @Step("Передаю JSON-тело запроса")
     public ApiRequest body(Object payload) {
+        this.body = ApiClient.GSON.toJson(payload);
+        headers.putIfAbsent("Content-Type", "application/json");
+        return this;
+    }
+
+    @Step("Передаю JSON-тело запроса (секретные данные скрыты)")
+    public ApiRequest bodyMasked(@Param(mode = MASKED) Object payload) {
         this.body = ApiClient.GSON.toJson(payload);
         headers.putIfAbsent("Content-Type", "application/json");
         return this;
@@ -124,12 +140,14 @@ public final class ApiRequest {
         description.append(method).append(' ')
                 .append(ApiClient.urlWithQuery(baseUrl, path, queryParams)).append('\n');
         description.append("Headers:\n");
-        headers.forEach((name, value) -> description.append(name).append(": ").append(value).append('\n'));
+        headers.forEach((name, value) -> description.append(name).append(": ")
+                .append(ApiClient.isSensitiveHeader(name) ? "***" : value).append('\n'));
         if (!cookies.isEmpty()) {
-            description.append("Cookie: ").append(cookieHeader()).append('\n');
+            description.append("Cookie: ***").append('\n');
         }
         if (body != null) {
-            description.append("Body:\n").append(ApiClient.prettyJson(body)).append('\n');
+            description.append("Body:\n")
+                    .append(ApiClient.maskSecrets(ApiClient.prettyJson(body))).append('\n');
         }
         return description.toString();
     }

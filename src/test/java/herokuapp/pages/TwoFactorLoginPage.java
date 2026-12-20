@@ -1,7 +1,9 @@
 package herokuapp.pages;
 
+import static io.qameta.allure.model.Parameter.Mode.MASKED;
 import ru.qaforge.annotation.Required;
 
+import io.qameta.allure.Param;
 import io.qameta.allure.Step;
 import ru.qaforge.annotation.ElementTitle;
 import ru.qaforge.annotation.FindByXpath;
@@ -15,6 +17,7 @@ import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 @PageObject(name = "Two-Factor Login")
+
 public class TwoFactorLoginPage extends BasePage<TwoFactorLoginPage> {
 
     @FindByXpath("(//div[@id='content']//*[self::h1 or self::h2 or self::h3 or self::h4])[1]")
@@ -45,7 +48,7 @@ public class TwoFactorLoginPage extends BasePage<TwoFactorLoginPage> {
     
 
     @Step("Ввожу логин '{0}' и пароль")
-    public TwoFactorLoginPage login(String user, String pass) {
+    public TwoFactorLoginPage login(String user, @Param(mode = MASKED) String pass) {
         username.fill(user);
         password.fillMasked(pass);
         nextButton.clickButton();

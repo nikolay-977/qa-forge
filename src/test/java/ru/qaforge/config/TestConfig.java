@@ -103,4 +103,32 @@ public interface TestConfig extends Config {
 
     @Key("saucedemo.locked.password")
     String saucedemoLockedPassword();
+
+    @Key("bankforge.url")
+    @DefaultValue("http://localhost:8080")
+    String qaforgeUrl();
+
+    @Key("bankforge.buyer.username")
+    @DefaultValue("buyer")
+    String buyerUsername();
+
+    @Key("bankforge.buyer.password")
+    @DefaultValue("buyer123")
+    String buyerPassword();
+
+    @Key("bankforge.seller.username")
+    @DefaultValue("seller")
+    String sellerUsername();
+
+    @Key("bankforge.seller.password")
+    @DefaultValue("seller123")
+    String sellerPassword();
+
+    @Key("bankforge.manager.username")
+    @DefaultValue("manager")
+    String managerUsername();
+
+    @Key("bankforge.manager.password")
+    @DefaultValue("manager123")
+    String managerPassword();
 }
