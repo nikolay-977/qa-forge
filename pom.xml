@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>io.github.nikolay-977</groupId>
-    <artifactId>qa-platform</artifactId>
+    <artifactId>qa-forge</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
-    <name>QA Platform</name>
-    <description>QA Platform — UI, API, Kafka and Database testing framework</description>
+    <name>QA Forge</name>
+    <description>QA Forge — UI, API, Kafka and Database testing framework</description>
 
     <developers>
         <developer>
