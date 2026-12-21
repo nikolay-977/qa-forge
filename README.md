@@ -438,13 +438,12 @@ try (KafkaClients kafka = KafkaClients.fromProperties(TestConfigProvider.allProp
 ```properties
 db.databases=primary,analytics
 db.primary.url=jdbc:h2:mem:qa_forge_primary;DB_CLOSE_DELAY=-1
-db.primary.username=sa
-db.primary.password=
 db.primary.driver=org.h2.Driver
 db.analytics.url=jdbc:h2:mem:qa_forge_analytics;DB_CLOSE_DELAY=-1
-db.analytics.username=sa
 db.analytics.driver=org.h2.Driver
 ```
+
+Логины и пароли БД (`db.<name>.username`, `db.<name>.password`) хранятся в `.env`.
 
 Пример использования:
 
@@ -468,22 +467,42 @@ try (DatabaseClients databases = DatabaseClients.fromProperties(TestConfigProvid
 реальных стендов); подключение других драйверов настраивается ключом
 `db.<name>.driver`.
 
-## Конфигурация (Owner)
+## Конфигурация (Owner и .env)
 
-Настройки, URL и учётные данные вынесены в `src/test/resources/config` и
-читаются через Owner (`TestConfig` / `TestConfigProvider`):
+Несекретные настройки (URL, таймауты, топология Kafka/БД, драйверы) лежат в
+`src/test/resources/config` и читаются через Owner (`TestConfig` / `TestConfigProvider`):
 
 - `common.properties` — браузер, `headless`, viewport, таймауты, параметры API,
   флаги видео/трассы и каталог артефактов;
-- `test.properties` — URL и учётные данные стенда `test`;
-- `preprod.properties` — URL и учётные данные стенда `preprod` (для публичных
-  демо-сервисов по умолчанию совпадают с `test` и меняются в этом файле).
+- `test.properties` — URL и инфраструктура стенда `test`;
+- `preprod.properties` — URL и инфраструктура стенда `preprod`.
+
+Все секреты (логины, пароли, токены) вынесены из properties в файл **`.env`** в корне
+`qa-platform` (он в `.gitignore`; шаблон ключей — `.env.example`). Формат ключей —
+UPPER_SNAKE_CASE, при загрузке они мапятся в обычные свойства:
+`BANKFORGE_BUYER_PASSWORD` → `bankforge.buyer.password`,
+`DB_PRIMARY_USERNAME` → `db.primary.username`, `BANKFORGE_DB_BUYER_PASSWORD` →
+`bankforge.db.buyer.password` и т.д.
+
+Ключи в `.env`: `HEROKUAPP_BASIC_USERNAME/PASSWORD`, `HEROKUAPP_LOGIN_USERNAME/PASSWORD`,
+`RESTFULBOOKER_USERNAME/PASSWORD`, `RESTFULBOOKER_INVALID_USERNAME/PASSWORD`,
+`SAUCEDEMO_STANDARD_USERNAME/PASSWORD`, `SAUCEDEMO_LOCKED_USERNAME/PASSWORD`,
+`DB_PRIMARY_USERNAME/PASSWORD`, `DB_ANALYTICS_USERNAME/PASSWORD`,
+`BANKFORGE_BUYER_USERNAME/PASSWORD`, `BANKFORGE_SELLER_USERNAME/PASSWORD`,
+`BANKFORGE_MANAGER_USERNAME/PASSWORD`, `BANKFORGE_DB_BUYER_USERNAME/PASSWORD`,
+`BANKFORGE_DB_SELLER_USERNAME/PASSWORD`, `BANKFORGE_DB_MANAGER_USERNAME/PASSWORD`.
+
+Путь к файлу можно переопределить: `-Denv.file=/path/to/.env` (или переменная окружения
+`ENV_FILE`). Если `.env` не найден, в лог пишется предупреждение, а свойства без значений
+остаются пустыми. Приоритет: `common.properties` → `<stand>.properties` → `.env` →
+`-D` системные свойства.
 
 Запуск на нужном стенде:
 
 ```bash
 mvn -o test -Dstand=test
 mvn -o test -Dstand=preprod
+mvn -o test -Denv.file=/path/to/.env
 ```
 
 Основные ключи: `herokuapp.url`, `saucedemo.url`, `restfulbooker.url`,
@@ -491,8 +510,10 @@ mvn -o test -Dstand=preprod
 `restfulbooker.*`, `saucedemo.*`, `kafka.clusters`, `kafka.<cluster>.bootstrap.servers`,
 `kafka.<cluster>.*`, `db.databases`, `db.<db>.url`, `db.<db>.username`,
 `db.<db>.password`, `db.<db>.driver`, а также ключи приложения QA Forge:
-`bankforge.url`, `bankforge.kafka.*`, `bankforge.db.*`. Пароли в Page Object-ах передаются через
-`fillMasked()` и не попадают в логи.
+`bankforge.url`, `bankforge.kafka.*`, `bankforge.db.*`. Секретные ключи
+(`*.username`, `*.password`, `*.token`) задаются только через `.env`.
+Пароли в Page Object-ах передаются через `fillMasked()`/`@Param(mode = MASKED)`
+и не попадают в отчёт Allure.
 
 ## Watcher падений
 
@@ -577,12 +598,6 @@ JUnit 5 parallel execution настроен в `src/test/resources/junit-platfor
 
 ```properties
 bankforge.url=http://localhost:8080
-bankforge.buyer.username=buyer
-bankforge.buyer.password=buyer123
-bankforge.seller.username=seller
-bankforge.seller.password=seller123
-bankforge.manager.username=manager
-bankforge.manager.password=manager123
 bankforge.kafka.clusters=primary,audit
 bankforge.kafka.primary.bootstrap.servers=localhost:19092
 bankforge.kafka.audit.bootstrap.servers=localhost:19094
@@ -591,6 +606,11 @@ bankforge.db.buyer.url=jdbc:postgresql://localhost:5432/mortgage_buyer
 bankforge.db.seller.url=jdbc:postgresql://localhost:5432/mortgage_seller
 bankforge.db.manager.url=jdbc:postgresql://localhost:5432/mortgage_manager
 ```
+
+Учётные данные ролей QA Forge и БД PostgreSQL задаются в `.env`:
+`BANKFORGE_BUYER_USERNAME/PASSWORD`, `BANKFORGE_SELLER_USERNAME/PASSWORD`,
+`BANKFORGE_MANAGER_USERNAME/PASSWORD`, `BANKFORGE_DB_BUYER_USERNAME/PASSWORD`,
+`BANKFORGE_DB_SELLER_USERNAME/PASSWORD`, `BANKFORGE_DB_MANAGER_USERNAME/PASSWORD`.
 
 PostgreSQL и Kafka-тесты qa-forge автоматически пропускаются, если стенд
 не поднят (`Assumptions.assumeTrue`). API- и UI-тесты требуют запущенного
@@ -619,7 +639,7 @@ PostgreSQL и Kafka-тесты qa-forge автоматически пропус�
 
 ## Требования
 
-- Java 17+
+- Java 21+ (кодировка UTF-8: `project.build.sourceEncoding=UTF-8`, `maven.compiler.release=21`, `.mvn/jvm.config` и Surefire `-Dfile.encoding=UTF-8`)
 - Playwright for Java 1.48 (`com.microsoft.playwright:playwright`)
 - Apache Kafka clients 3.8.1 (`org.apache.kafka:kafka-clients`)
 - JDBI 3.45.1 (`org.jdbi:jdbi3-core`) + JDBC-драйверы H2 / PostgreSQL

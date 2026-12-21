@@ -162,11 +162,14 @@ class QaForgeDatabaseTest extends BaseQaForgeApiTest {
                 "SELECT COUNT(*) AS cnt FROM seller_documents WHERE deal_id = :id AND doc_type = 'EGRN'",
                 Map.of("id", dealId)));
         assertEquals(1, count(databases.database("buyer"),
-                "SELECT COUNT(*) AS cnt FROM buyers WHERE username = 'buyer' AND password = 'buyer123'"));
+                "SELECT COUNT(*) AS cnt FROM buyers WHERE username = :username AND password = :password",
+                Map.of("username", config.buyerUsername(), "password", config.buyerPassword())));
         assertEquals(1, count(sellerDb,
-                "SELECT COUNT(*) AS cnt FROM sellers WHERE username = 'seller' AND password = 'seller123'"));
+                "SELECT COUNT(*) AS cnt FROM sellers WHERE username = :username AND password = :password",
+                Map.of("username", config.sellerUsername(), "password", config.sellerPassword())));
         assertEquals(1, count(databases.database("manager"),
-                "SELECT COUNT(*) AS cnt FROM managers WHERE username = 'manager' AND password = 'manager123'"));
+                "SELECT COUNT(*) AS cnt FROM managers WHERE username = :username AND password = :password",
+                Map.of("username", config.managerUsername(), "password", config.managerPassword())));
     }
 
     private boolean tableExists(DatabaseClient database, String tableName) {

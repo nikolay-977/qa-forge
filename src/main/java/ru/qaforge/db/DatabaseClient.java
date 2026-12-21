@@ -47,9 +47,20 @@ public final class DatabaseClient implements AutoCloseable {
     private void recordQuery(String sql, Map<String, ?> params) {
         String entry = "БД '" + config.name() + "': " + sql;
         if (params != null && !params.isEmpty()) {
-            entry += System.lineSeparator() + "params: " + params;
+            entry += System.lineSeparator() + "params: " + maskParams(params);
         }
         queries.add(entry);
+    }
+
+    private Map<String, Object> maskParams(Map<String, ?> params) {
+        java.util.Map<String, Object> masked = new java.util.LinkedHashMap<>();
+        params.forEach((key, value) -> {
+            String normalized = key == null ? "" : key.toLowerCase();
+            boolean secret = normalized.contains("password") || normalized.contains("token")
+                    || normalized.contains("secret");
+            masked.put(key, secret ? "***" : value);
+        });
+        return masked;
     }
 
     @Step("Выполняю SQL-обновление: {0}")
